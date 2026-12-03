@@ -1,0 +1,39 @@
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  reports_dir: reports
+
+data:
+  min_prediction_date: "2017-01-01"
+  horizon_days: 90      # "retained" = second order within 90 days
+  wait_days: 14         # we make the prediction 14 days after first delivery
+
+split:
+  test_months: 2
+  val_months: 2
+  n_folds: 3
+  gap_days: 90          # keep this >= horizon_days, so labels cannot leak
+
+imbalance:
+  method: class_weight  # class_weight or smote
+  smote_ratio: 0.2
+
+features:
+  rare_tol: 0.01        # categories rarer than 1% become "Rare"
+  select_top_k: 20      # keep the 20 most useful columns
+
+llm:
+  enabled: false        # turn on in step 12
+  model: claude-haiku-5-5
+  max_comments: 3000
+  batch_size: 20
+
+tuning:
+  n_trials: 30
+
+business:               # made-up numbers, replace with real ones if you have them
+  contact_cost_eur: 0.10
+  repeat_margin_eur: 30.0
+  offer_success_rate: 0.20
