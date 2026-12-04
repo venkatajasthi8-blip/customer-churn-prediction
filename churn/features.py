@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-TARGET = "is_retained"
+TARGET = "is_churned"
 TIME_COL = "prediction_time"
 
 CAT_COLS = ["main_payment_type", "main_category", "customer_state"]
@@ -104,7 +104,10 @@ def build_customer_table(tables, cfg):
     first[TIME_COL] = first["order_delivered_customer_date"] + pd.Timedelta(days=wait_days)
     ordered_again_too_early = first["second_purchase"] <= first[TIME_COL]
     first = first[~ordered_again_too_early].copy()
-    first[TARGET] = (first["second_purchase"] <= first[TIME_COL] + horizon).astype(int)
+    first[TARGET] = (
+    first["second_purchase"].isna()
+    | (first["second_purchase"] > first[TIME_COL] + horizon)
+    ).astype(int)
 
     # only keep customers where we can see the whole 90 day window
     start_ok = first[TIME_COL] >= pd.Timestamp(cfg["data"]["min_prediction_date"])

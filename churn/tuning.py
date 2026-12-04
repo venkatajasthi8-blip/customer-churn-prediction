@@ -13,7 +13,9 @@ def cv_score(model_name, imbalance, params, df, folds, feature_cols, cfg):
         pipeline = build_pipeline(model_name, imbalance, params, feature_cols, cfg)
         pipeline.fit(df.loc[train_idx, feature_cols], df.loc[train_idx, TARGET])
         probabilities = pipeline.predict_proba(df.loc[val_idx, feature_cols])[:, 1]
-        scores.append(average_precision_score(df.loc[val_idx, TARGET], probabilities))
+        y_val = df.loc[val_idx, TARGET].to_numpy()
+        retention_scores = 1.0 - probabilities
+        scores.append(average_precision_score(1 - y_val, retention_scores))
     return float(np.mean(scores))
 
 

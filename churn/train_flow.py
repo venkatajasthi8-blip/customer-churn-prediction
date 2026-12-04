@@ -41,7 +41,6 @@ def compare_models(df, folds, feature_cols, cfg):
         ("logreg_class_weight", "logreg", "class_weight"),
         ("lgbm_class_weight", "lgbm", "class_weight"),
         ("lgbm_smote", "lgbm", "smote"),
-        ("mlp_smote", "mlp", "smote"),
     ]
 
     rows = []
@@ -86,6 +85,10 @@ def test_best_model(df, final, results, feature_cols, cfg, out_dir):
     metrics["rows_test"] = len(test)
 
     save_plots(y_test, test_scores, out_dir / "evaluation.png", cfg)
+    predictions = test[["customer_unique_id", "order_id", TIME_COL, TARGET]].copy()
+    predictions["predicted_churn_probability"] = test_scores
+    predictions["predicted_retention_probability"] = 1.0 - test_scores
+    predictions.to_csv(out_dir / "predictions.csv", index=False)
     pd.Series(selected_feature_names(pipeline), name="selected_feature").to_csv(
         out_dir / "selected_features.csv", index=False)
     return metrics

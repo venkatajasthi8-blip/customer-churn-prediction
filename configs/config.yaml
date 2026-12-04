@@ -22,7 +22,7 @@ imbalance:
 
 features:
   rare_tol: 0.01        # categories rarer than 1% become "Rare"
-  select_top_k: 20      # keep the 20 most useful columns
+  select_top_k: 64     # keep the 64 most useful columns
 
 llm:
   enabled: false        # turn on in step 12

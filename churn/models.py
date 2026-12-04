@@ -23,7 +23,7 @@ def build_pipeline(model_name, imbalance, params, feature_cols, cfg):
     class_weight = "balanced" if imbalance == "class_weight" else None
 
     if model_name == "logreg":
-        model = LogisticRegression(max_iter=1000, class_weight=class_weight, random_state=seed)
+        model = LogisticRegression(solver="liblinear", max_iter=2000, C=0.1, class_weight=class_weight, random_state=seed,)
     elif model_name == "lgbm":
         model = LGBMClassifier(random_state=seed, verbose=-1, class_weight=class_weight, **params)
     elif model_name == "mlp":
