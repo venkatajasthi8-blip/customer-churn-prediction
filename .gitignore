@@ -4,3 +4,8 @@ data/
 reports/
 .env
 .prefect/
+# macOS files
+.DS_Store
+
+# Temporary backup files
+*.save
