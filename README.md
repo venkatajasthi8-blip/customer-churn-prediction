@@ -122,6 +122,20 @@ Examples include:
 
 The feature engineering process also considers prediction-time availability to reduce information leakage.
 
+## Optional LLM-Based Sentiment Analysis
+
+The project includes an optional sentiment analysis component using the Anthropic API to analyze Portuguese customer reviews.
+
+This feature can generate sentiment scores between -1 (very negative) and 1 (very positive).
+
+**Important:**
+- LLM sentiment analysis is disabled by default in `configs/config.yaml`.
+- The main machine learning pipeline does not require an Anthropic API key.
+- To enable this feature, set `llm.enabled` to `true` in the configuration file.
+- Set your Anthropic API key in the `ANTHROPIC_API_KEY` environment variable.
+- API usage may incur additional costs.
+- Generated sentiment scores are cached in the configured interim data directory to avoid repeatedly processing the same reviews.
+
 ## 6. Machine Learning Approach
 
 The project uses a time-based validation strategy rather than a random train-test split.
@@ -269,8 +283,8 @@ churn-project/
 ### Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd churn-project
+git clone https://github.com/venkatajasthi8-blip/customer-churn-prediction.git
+cd customer-churn-prediction
 ```
 
 ### Create a virtual environment
@@ -288,9 +302,23 @@ pip install -r requirements.txt
 
 ### Configure the dataset
 
-Download the Olist Brazilian E-Commerce dataset and place the required CSV files in the configured raw data directory.
+1. Download the [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) from Kaggle.
+2. Extract the downloaded ZIP file.
+3. Place the following six CSV files inside `data/raw/`:
 
-Check `configs/config.yaml` for the expected dataset paths and project settings.
+```text
+data/raw/
+├── olist_orders_dataset.csv
+├── olist_customers_dataset.csv
+├── olist_order_payments_dataset.csv
+├── olist_order_items_dataset.csv
+├── olist_products_dataset.csv
+└── olist_order_reviews_dataset.csv
+```
+
+4. Check `configs/config.yaml` to confirm the configured raw data directory.
+
+**Note:** The raw dataset is not included in this GitHub repository. You must download it separately before running the pipeline.
 
 ### Run the pipeline
 

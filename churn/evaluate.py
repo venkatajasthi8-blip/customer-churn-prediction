@@ -25,12 +25,36 @@ def profit(y_true, scores, threshold, cfg):
     return float(gain - cost)
 
 
+
 def pick_threshold(y_true, scores, cfg):
     """Choose the threshold with the highest estimated validation profit."""
-    thresholds = np.quantile(scores, np.linspace(0.5, 0.999, 200))
-    profits = [profit(y_true, scores, t, cfg) for t in thresholds]
 
-    return float(thresholds[int(np.argmax(profits))])
+    scores = np.asarray(scores)
+
+    if len(scores) == 0:
+        raise ValueError("Cannot select a threshold with empty scores.")
+
+    if not np.all(np.isfinite(scores)):
+        raise ValueError("Prediction scores contain invalid values.")
+
+    # Test every unique score as a possible threshold.
+    thresholds = np.unique(scores)
+
+    # Also include a threshold that contacts nobody.
+    no_contact_threshold = np.nextafter(scores.max(), np.inf)
+    thresholds = np.append(thresholds, no_contact_threshold)
+
+    # Calculate estimated profit for every possible campaign size.
+    profits = [
+        profit(y_true, scores, threshold, cfg)
+        for threshold in thresholds
+    ]
+
+    # Return the threshold with the highest estimated profit.
+    best_index = int(np.argmax(profits))
+
+    return float(thresholds[best_index])
+
 
 
 def lift_top_10_percent(y_true, scores):
@@ -65,10 +89,18 @@ def evaluate(y_true, churn_scores, threshold, cfg):
         "customers_contacted": n_contacted,
         "churn_precision_at_threshold": hits / max(1, n_contacted),
         "churn_recall_at_threshold": hits / max(1, int(y_true.sum())),
-        "estimated_profit_eur": profit(y_true, churn_scores, threshold, cfg),
-        "estimated_profit_eur_if_contact_everyone": profit(
-            y_true, churn_scores, -1.0, cfg
+        "estimated_profit_eur": profit(
+            y_true, churn_scores, threshold, cfg
         ),
+        "estimated_profit_eur_if_contact_nobody": profit(
+            y_true, churn_scores, np.inf, cfg
+       ),
+        "estimated_profit_eur_if_contact_nobody": profit(
+            y_true, churn_scores, np.inf, cfg
+       ),
+        "estimated_profit_eur_if_contact_everyone": profit(
+            y_true, churn_scores, -np.inf, cfg
+       ),
     }
 
 
